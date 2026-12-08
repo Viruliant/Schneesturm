@@ -17,7 +17,7 @@ crate-type = ["staticlib", "cdylib"]
 
 -----------------------------------------------------------------
 
-## Apply no_mangle AND extern to Rust Code you want acces to in C
+## Apply no_mangle AND extern to Rust Code you want access to in C
 
 `rust-cbindgen` parses your Rust files for `#[no_mangle]` and 
 `pub extern "C"` declarations that must be applied to any Rust 

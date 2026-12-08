@@ -1,7 +1,7 @@
 {
   description = "monorepo for testing package.nix files";
   inputs = {
-    nixpkgs.url = "nixpkgs"; # Follows system registry
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     self.submodules = true;
     flake-parts.url = "github:hercules-ci/flake-parts";
     # Fetch git submodule checkout (resolved against the on-disk flake location,
@@ -16,7 +16,14 @@
         let
           # Names come from readDir only; values stay lazy. Don't force them here.
           localPkgs = lib.filesystem.packagesFromDirectoryRecursive {
-            inherit (final) callPackage;
+            # Auto-args shared by every package. callPackage only forwards the
+            # attributes a package's function names, so packages without a
+            # buildDocs arg simply ignore it (package-agnostic).
+            callPackage = lib.callPackageWith (final // {
+              # Uncomment to build opt-in docs (e.g. the mk-configure PDF) for
+              # every package in localPkgs:
+              # buildDocs = true;
+            });
             directory = ./pkgs;
           };
         in

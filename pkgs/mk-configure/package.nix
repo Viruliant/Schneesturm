@@ -15,10 +15,10 @@
   , patchelf
   , bmake
   , bmkdep
+  , buildDocs ? false
   , texliveSmall
   , graphviz
   , ghostscript
-  , testers
   , callPackage
   , installShellFiles
 }: let
@@ -49,7 +49,9 @@
       bmake
       bmkdep
       installShellFiles
-
+    ] ++ lib.optionals buildDocs [
+      # Only the presentation PDF target uses these: latex/dvips (texliveSmall),
+      # dot (graphviz), ps2pdf (ghostscript). Skip them for a minimal build.
       (texliveSmall.withPackages (ps: [
         ps.scheme-medium
         ps.relsize
@@ -155,8 +157,9 @@
     # of "bmake: ... line <N>: \"msg\"". Update mkc_test_helper's normalization
     # rule so the test-suite comparisons still match (tests/test_subprj_dash).
     sed -i 's|bmake:\.\*line \[0-9\]\[0-9\]\*: "|bmake:\[^"\]\*: "|' "$out/libexec/mk-configure/mkc_test_helper"
+    '' + lib.optionalString buildDocs ''
 
-    # --- Build the presentation and install its PDF ---
+    # --- Build the presentation and install its PDF (opt-in: buildDocs=true) ---
     # (custom installPhase bypasses the postInstall hook, so it must run here)
     echo "=== Building presentation ==="
     export PATH="$out/bin:$PATH"
